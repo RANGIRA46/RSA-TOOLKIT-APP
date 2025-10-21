@@ -3,86 +3,66 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Cryptograph — Advanced Interactive App</title>
+  <title>Cryptograph — Pro Interactive App</title>
   <style>
-    :root{--bg:#0b1220;--panel:#0f1724;--muted:#9aa9bd;--accent:#06b6d4;--glass:rgba(255,255,255,0.03);--good:#16a34a}
+    :root{--bg:#081125;--panel:#0d1724;--muted:#9fb0c9;--accent:#06b6d4;--good:#16a34a;--danger:#ef4444}
     *{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,system-ui,Arial}
-    html,body{height:100%;margin:0;background:linear-gradient(180deg,#020617 0%,#071827 70%);color:rgba(235,245,255,0.95)}
-    .app{max-width:1100px;margin:18px auto;padding:18px}
-    header{display:flex;align-items:center;gap:16px;padding:12px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02)}
-    header h1{font-size:18px;margin:0}
-    .controls{display:flex;gap:8px;margin-left:auto}
-    button.btn{background:var(--accent);border:0;padding:8px 12px;border-radius:10px;color:#012;cursor:pointer}
-    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
-    nav.tabs{display:flex;gap:8px;margin-top:14px}
-    nav.tabs button{background:transparent;border:1px solid rgba(255,255,255,0.02);padding:8px 10px;border-radius:10px;color:var(--muted)}
-    nav.tabs button.active{background:linear-gradient(90deg, rgba(6,182,212,0.12), rgba(59,130,246,0.06));color:#eaffff;border:1px solid rgba(6,182,212,0.18)}
+    body{margin:0;background:linear-gradient(180deg,#020617,#071827);color:#eaf6ff}
+    .wrap{max-width:1200px;margin:18px auto;padding:18px}
+    header{display:flex;align-items:center;gap:14px}
+    header .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+    h1{margin:0;font-size:20px}
+    .desc{color:var(--muted);font-size:13px}
+    .actions{margin-left:auto;display:flex;gap:8px}
+    button{cursor:pointer}
+    .btn{background:var(--accent);border:0;padding:8px 12px;border-radius:10px;color:#012}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    nav{display:flex;gap:8px;margin-top:14px}
+    nav button{padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);background:transparent;color:var(--muted)}
+    nav button.active{background:linear-gradient(90deg, rgba(6,182,212,0.12), rgba(59,130,246,0.06));color:#e6feff;border:1px solid rgba(6,182,212,0.18)}
     .panel{margin-top:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
     input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
-    pre{background:rgba(0,0,0,0.28);padding:12px;border-radius:8px;white-space:pre-wrap}
-    .small{font-size:13px;color:var(--muted)}
-    .row{display:flex;gap:10px}
-    .col{flex:1}
-    .muted{color:var(--muted)}
-    footer{margin-top:14px;color:var(--muted);font-size:13px}
+    pre{background:rgba(0,0,0,0.32);padding:12px;border-radius:8px;white-space:pre-wrap}
+    .muted{color:var(--muted);font-size:13px}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    .euclid-controls{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .play-btn{width:36px;height:36px;border-radius:8px}
+    .toast{position:fixed;right:20px;bottom:20px;background:rgba(2,6,23,0.95);color:#e6f9ff;padding:10px 14px;border-radius:10px;border:1px solid rgba(6,182,212,0.12);box-shadow:0 8px 30px rgba(0,0,0,0.6);display:none}
+    .error{color:var(--danger);font-size:13px}
     .kpi{display:flex;gap:8px;align-items:center}
-    .chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
-    @media(max-width:900px){.grid{grid-template-columns:1fr}.row{flex-direction:column}}
-    /* progress viz */
-    .euclid-viz{display:flex;gap:8px;align-items:center;margin-top:8px}
-    .bar{height:12px;border-radius:6px;background:rgba(255,255,255,0.03);overflow:hidden;flex:1}
-    .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#3b82f6)}
+    .chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);font-size:13px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.actions{flex-direction:column}}
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="wrap">
     <header>
-      <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#06b6d4,#2563eb)"></div>
-      <div>
-        <h1>Cryptograph — Advanced Interactive App</h1>
-        <div class="small muted">Practical learning: GCD visualiser, prime explorer, and RSA lab with improved UX and validation.</div>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Cryptograph — Pro Interactive App</h1>
+          <div class="desc">Advanced interactive tools: GCD visualiser, Prime Explorer, and RSA Lab — all client-side.</div>
+        </div>
       </div>
-      <div class="controls">
-        <button class="ghost" id="themeToggle">Theme</button>
-        <button class="btn" id="downloadBtn">Download</button>
+      <div class="actions">
+        <button class="btn" id="downloadBtn">Download HTML</button>
+        <button class="btn ghost" id="helpBtn">Help</button>
       </div>
     </header>
 
-    <nav class="tabs" id="tabs">
-      <button class="active" data-tab="overview">Overview</button>
-      <button data-tab="gcd">GCD Lab</button>
+    <nav id="tabs">
+      <button class="active" data-tab="gcd">GCD Lab</button>
       <button data-tab="primes">Prime Explorer</button>
       <button data-tab="rsa">RSA Lab</button>
-      <button data-tab="about">About</button>
+      <button data-tab="about">Settings</button>
     </nav>
 
-    <section id="overview" class="panel">
-      <div class="grid">
-        <div>
-          <h3>Interactive features</h3>
-          <ul class="small">
-            <li>Euclidean algorithm visualiser with step playback and progress bar.</li>
-            <li>Prime explorer: fast sieve, Miller–Rabin primality for large checks, and copy/export.</li>
-            <li>RSA Lab: generate probable primes, choose key sizes, produce keys, export PEM-like text, encrypt/decrypt with chunking.</li>
-            <li>Accessibility: keyboard-friendly controls, copy-to-clipboard, download standalone HTML.</li>
-          </ul>
-          <div style="margin-top:8px"><span class="chip">Educational — Not for production crypto</span> <span class="chip">Browser-only, no server</span></div>
-        </div>
-        <div>
-          <h3>Quick actions</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-            <button class="btn" onclick="document.querySelector('[data-tab=gcd]').click()">Open GCD Lab</button>
-            <button class="btn" onclick="document.querySelector('[data-tab=primes]').click()">Open Prime Explorer</button>
-            <button class="btn" onclick="document.querySelector('[data-tab=rsa]').click()">Open RSA Lab</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="gcd" class="panel" style="display:none">
-      <h3>GCD Lab — Visual Euclid & factor analysis</h3>
+    <!-- GCD Lab -->
+    <section id="gcd" class="panel">
+      <h3>GCD Lab — Euclidean visualiser (interactive)</h3>
       <div class="grid">
         <div>
           <label>Number A</label>
@@ -93,15 +73,22 @@
           <input id="gB" value="1071" />
         </div>
       </div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn" onclick="runEuclid()">Run Euclid</button>
-        <button class="ghost" onclick="showFactorization()">Show factorization</button>
-        <button class="ghost" onclick="exportGcdResult()">Export result</button>
+
+      <div class="euclid-controls">
+        <button class="btn play-btn" id="playPause">▶</button>
+        <button class="btn ghost" id="stepBack">⟸</button>
+        <button class="btn ghost" id="stepForward">⟹</button>
+        <label style="margin-left:8px" class="muted">Speed</label>
+        <input id="speed" type="range" min="100" max="2000" step="100" value="600" style="width:160px">
+        <button class="btn ghost" id="factorBtn">Show factors</button>
+        <button class="btn ghost" id="exportGcd">Export</button>
+        <div style="margin-left:auto" class="kpi"><span class="chip" id="stepsCount">0 steps</span><span class="chip" id="gResult">gcd=—</span></div>
       </div>
-      <div id="euclidSteps" style="margin-top:12px"><pre class="small muted">Steps will appear here...</pre></div>
-      <div class="euclid-viz" style="margin-top:8px"><div class="small muted">Progress</div><div class="bar"><i id="euclidBar" style="width:0%"></i></div><div id="euclidKpi" class="kpi small muted">—</div></div>
+
+      <div id="euclidSteps" style="margin-top:12px"><pre class="muted">Run Euclid to show steps...</pre></div>
     </section>
 
+    <!-- Prime Explorer -->
     <section id="primes" class="panel" style="display:none">
       <h3>Prime Explorer</h3>
       <div class="grid">
@@ -114,19 +101,23 @@
           <input id="pEnd" value="2300" />
         </div>
       </div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn" onclick="listPrimesSieve()">Sieve primes</button>
-        <button class="ghost" onclick="copyText('primesOutput')">Copy</button>
-        <button class="ghost" onclick="downloadTxt('primesOutput','primes.txt')">Download</button>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+        <button class="btn" id="sieveBtn">Sieve primes</button>
+        <button class="btn ghost" id="mrCheck">Check number</button>
+        <input id="mrInput" placeholder="Enter number to test" style="width:180px" />
+        <button class="btn ghost" id="copyPrimes">Copy</button>
+        <button class="btn ghost" id="downloadPrimes">Download</button>
+        <div style="margin-left:auto" class="muted">Click any prime to copy</div>
       </div>
-      <div style="margin-top:10px"><pre id="primesOutput" class="small muted"></pre></div>
+      <div style="margin-top:10px"><pre id="primesOutput" class="muted" style="max-height:260px;overflow:auto"></pre></div>
     </section>
 
+    <!-- RSA Lab -->
     <section id="rsa" class="panel" style="display:none">
-      <h3>RSA Lab — choose key size & generate probable primes</h3>
+      <h3>RSA Lab — generate, export, encrypt (educational)</h3>
       <div class="grid">
         <div>
-          <label>Key size (bits, small demo: 32, 64, 128 — larger sizes may be slow)</label>
+          <label>Key size (bits)</label>
           <select id="keyBits"><option>32</option><option>64</option><option selected>128</option><option>256</option></select>
         </div>
         <div>
@@ -134,142 +125,193 @@
           <input id="rsaE" value="65537" />
         </div>
       </div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn" onclick="generateRsaPair()">Generate key pair</button>
-        <button class="ghost" onclick="exportKey()">Export keys</button>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+        <button class="btn" id="genKey">Generate Key Pair</button>
+        <button class="btn ghost" id="exportKeyBtn">Export PEM-like</button>
+        <button class="btn ghost" id="importKeyBtn">Import (paste)</button>
+        <div style="margin-left:auto" class="muted">Probable primes with Miller–Rabin</div>
       </div>
-      <div style="margin-top:8px"><pre id="rsaOutput" class="small muted">Keys / messages will appear here.</pre></div>
+      <div style="margin-top:10px"><pre id="rsaOutput" class="muted" style="max-height:240px;overflow:auto">Keys and messages appear here.</pre></div>
       <div style="margin-top:8px">
-        <label>Message to encrypt</label>
-        <input id="rsaMsg" value="Hello" />
-        <div style="margin-top:8px" class="row">
-          <button class="btn" onclick="rsaEncrypt()">Encrypt</button>
-          <button class="btn" onclick="rsaDecrypt()">Decrypt</button>
+        <label>Message</label>
+        <input id="rsaMsg" value="Hello, Cryptograph!" />
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+          <button class="btn" id="encBtn">Encrypt</button>
+          <button class="btn" id="decBtn">Decrypt</button>
+          <button class="btn ghost" id="copyCipher">Copy Cipher</button>
+          <button class="btn ghost" id="downloadKeys">Download Keys</button>
         </div>
       </div>
     </section>
 
+    <!-- About / Settings -->
     <section id="about" class="panel" style="display:none">
-      <h3>About</h3>
-      <p class="small muted">This advanced version focuses on usability and practical learning. It provides better validation, probable prime generation using Miller-Rabin, progress visualisation, and improved UX suitable for demos and classroom use. <strong>Not for production cryptography.</strong></p>
+      <h3>Settings & Info</h3>
+      <p class="muted">This app is an educational tool. It runs entirely in your browser and does not send data to any server. For real cryptography use vetted libraries and secure key sizes.</p>
+      <div style="margin-top:8px"><label>Accessibility</label><div class="muted">Keyboard shortcuts: Tab navigation supported. Use G to jump to GCD Lab, P for Prime Explorer, R for RSA Lab.</div></div>
     </section>
 
-    <footer class="small muted">Built from your uploaded cryptograph — improved interactive demo.</footer>
+    <footer class="muted">Cryptograph — Pro Interactive App (client-side demo)</footer>
   </div>
 
+  <div id="toast" class="toast"></div>
+
   <script>
-    // Tab handling
-    document.querySelectorAll('nav.tabs button').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('section').forEach(s=>s.style.display='none');
-        document.getElementById(btn.dataset.tab).style.display='block';
-      })
+    // --- Basic tab routing and keyboard shortcuts ---
+    const tabs = document.querySelectorAll('nav button');
+    tabs.forEach(btn=>btn.addEventListener('click', ()=>{ tabs.forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('section').forEach(s=>s.style.display='none'); document.getElementById(btn.dataset.tab).style.display='block'; }));
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='g') document.querySelector('nav button[data-tab=gcd]').click();
+      if(e.key==='p') document.querySelector('nav button[data-tab=primes]').click();
+      if(e.key==='r') document.querySelector('nav button[data-tab=rsa]').click();
     });
 
-    // Theme toggle (simple)
-    document.getElementById('themeToggle').addEventListener('click', ()=>{
-      document.body.classList.toggle('light');
-      if(document.body.classList.contains('light')){
-        document.body.style.background='linear-gradient(180deg,#f5f7fb,#eaf2ff)'; document.body.style.color='#042027';
-      } else { document.body.style.background='linear-gradient(180deg,#020617,#071827)'; document.body.style.color='rgba(235,245,255,0.95)'; }
-    });
+    // Toast helper
+    function toast(msg, ms=2200){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._t); t._t=setTimeout(()=>t.style.display='none', ms); }
 
-    // Download full HTML
+    // Download HTML
     document.getElementById('downloadBtn').addEventListener('click', ()=>{
       const html = '<!doctype html>
 ' + document.documentElement.outerHTML;
-      const blob = new Blob([html], {type:'text/html'});
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='cryptograph_advanced.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      const blob = new Blob([html], {type:'text/html'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='cryptograph_pro.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('Downloaded HTML');
     });
 
-    // Utilities
-    function copyText(id){ const el=document.getElementById(id); if(!el) return; navigator.clipboard.writeText(el.textContent||'').then(()=>alert('Copied')).catch(()=>alert('Copy blocked')) }
-    function downloadTxt(id, name){ const text=document.getElementById(id).textContent||''; const blob = new Blob([text], {type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+    // GCD euclid visualiser with playback
+    let euclidSteps = []; let playTimer=null; let playIndex=0;
+    function computeEuclid(){ const A = BigInt(document.getElementById('gA').value||0); const B = BigInt(document.getElementById('gB').value||0); if(A===0n && B===0n) return {steps:[],g:0n}; let a=A,b=B; const s=[]; while(b!==0n){ const q=a/b; const r=a - q*b; s.push({a,b,q,r}); a=b; b=r; } return {steps:s,g:a}; }
 
-    // --- GCD visualiser ---
-    function runEuclid(){
-      const A = BigInt(document.getElementById('gA').value||0);
-      const B = BigInt(document.getElementById('gB').value||0);
-      if(A===0n && B===0n){ alert('Enter non-zero numbers'); return; }
-      const steps=[]; let a=A,b=B; while(b!==0n){ const q=a/b; const r=a - q*b; steps.push({a,b,q,r}); a=b; b=r; }
-      const g = a;
-      // render steps
-      const out = steps.map((s,i)=> `${i+1}. ${s.a} = ${s.b} * ${s.q} + ${s.r}`).join('
-');
-      document.getElementById('euclidSteps').innerHTML = `<pre class='small'>${out}
+    function renderEuclid(){ const {steps,g} = computeEuclid(); euclidSteps = steps; playIndex = 0; document.getElementById('stepsCount').textContent = steps.length + ' steps'; document.getElementById('gResult').textContent = 'gcd=' + g; if(steps.length===0) document.getElementById('euclidSteps').innerHTML=`<pre class='muted'>No steps (one of values may be zero)</pre>`; else document.getElementById('euclidSteps').innerHTML = '<pre>'+steps.map((s,i)=>`${i+1}. ${s.a} = ${s.b} * ${s.q} + ${s.r}`).join('
+')+'</pre>'; }
 
-GCD = ${g}</pre>`;
-      // progress viz update: show fraction of steps completed over an arbitrary max
-      const bar = document.getElementById('euclidBar'); const kpi = document.getElementById('euclidKpi');
-      const max = Math.max(steps.length,1); const percent = Math.min(100, Math.round((steps.length / (max)) * 50) + 10);
-      bar.style.width = percent + '%'; kpi.textContent = `${steps.length} steps · gcd=${g}`;
-    }
+    document.getElementById('playPause').addEventListener('click', ()=>{
+      if(playTimer){ clearInterval(playTimer); playTimer=null; document.getElementById('playPause').textContent='▶'; toast('Paused'); return; }
+      if(euclidSteps.length===0) renderEuclid(); const interval = parseInt(document.getElementById('speed').value);
+      document.getElementById('playPause').textContent='⏸'; toast('Playing'); playTimer = setInterval(()=>{ stepForward(); }, interval);
+    });
+    document.getElementById('stepForward').addEventListener('click', ()=>{ if(euclidSteps.length===0) renderEuclid(); stepForward(); });
+    document.getElementById('stepBack').addEventListener('click', ()=>{ if(euclidSteps.length===0) renderEuclid(); stepBack(); });
 
-    function showFactorization(){ const a = parseInt(document.getElementById('gA').value||0); const b = parseInt(document.getElementById('gB').value||0);
-      function pf(n){ if(n===0) return {0:1}; let m=Math.abs(n); const res={}; for(let p=2;p*p<=m;p++){ while(m%p===0){ res[p]=(res[p]||0)+1; m/=p } } if(m>1) res[m]=(res[m]||0)+1; return res }
-      const pa=pf(a), pb=pf(b); document.getElementById('euclidSteps').innerHTML = `<pre class='small'>${a} factors: ${JSON.stringify(pa)}
-${b} factors: ${JSON.stringify(pb)}</pre>`; }
+    function highlightIndex(i){ const container = document.getElementById('euclidSteps'); if(!euclidSteps.length) return; const s = euclidSteps[i]; container.innerHTML = `<pre class='muted'>${i+1}. ${s.a} = ${s.b} * ${s.q} + ${s.r}
 
-    function exportGcdResult(){ const text = document.getElementById('euclidSteps').innerText || ''; const blob=new Blob([text],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='gcd_result.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+GCD so far: ${s.r}</pre>`; }
+    function stepForward(){ if(playIndex >= euclidSteps.length) { clearInterval(playTimer); playTimer=null; document.getElementById('playPause').textContent='▶'; toast('Finished'); return; } highlightIndex(playIndex); playIndex++; }
+    function stepBack(){ if(playIndex<=1) { playIndex=0; renderEuclid(); return; } playIndex -= 2; stepForward(); }
 
-    // --- Primes: Sieve + Miller-Rabin ---
-    function listPrimesSieve(){ const s = parseInt(document.getElementById('pStart').value||0); const e = parseInt(document.getElementById('pEnd').value||0); if(s >= e){ alert('Start must be < end'); return; }
-      const limit = e; const sieve = new Uint8Array(limit+1); const res=[]; for(let i=2;i<=limit;i++){ if(!sieve[i]){ if(i>=s) res.push(i); for(let j=i*i;j<=limit;j+=i) sieve[j]=1; } }
-      document.getElementById('primesOutput').textContent = res.join(', ');
-    }
+    document.getElementById('factorBtn').addEventListener('click', ()=>{
+      const a = parseInt(document.getElementById('gA').value||0), b = parseInt(document.getElementById('gB').value||0);
+      if(!Number.isFinite(a) || !Number.isFinite(b)){ toast('Invalid inputs',2000); return; }
+      function pf(n){ if(n===0) return {}; let m=Math.abs(n); const res={}; for(let p=2;p*p<=m;p++){ while(m%p===0){ res[p]=(res[p]||0)+1; m/=p; } } if(m>1) res[m]=(res[m]||0)+1; return res }
+      const pa = pf(a), pb = pf(b); document.getElementById('euclidSteps').innerHTML = `<pre class='muted'>Factors of ${a}: ${JSON.stringify(pa)}
+Factors of ${b}: ${JSON.stringify(pb)}</pre>`; toast('Factorization shown');
+    });
 
-    // Miller-Rabin (deterministic bases for 64-bit range) — BigInt version
+    document.getElementById('exportGcd').addEventListener('click', ()=>{
+      const text = document.getElementById('euclidSteps').innerText || ''; const blob=new Blob([text],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='gcd_steps.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('GCD exported');
+    });
+
+    // Prime Explorer: Sieve and Miller-Rabin (deterministic bases for 64-bit)
+    function sieveRange(start,end){ start = Math.max(2,Math.floor(start)); end = Math.floor(end); if(end < start) return []; const size = end - start + 1; const isPrime = new Uint8Array(size); for(let i=2;i*i<=end;i++){ let startIdx = Math.max(i*i, Math.ceil(start/i)*i); for(let j=startIdx;j<=end;j+=i){ isPrime[j-start]=1; } } const res=[]; for(let k=0;k<size;k++) if(!isPrime[k]) res.push(k+start); return res; }
+
+    document.getElementById('sieveBtn').addEventListener('click', ()=>{
+      const s = parseInt(document.getElementById('pStart').value||0), e = parseInt(document.getElementById('pEnd').value||0);
+      if(!Number.isFinite(s) || !Number.isFinite(e) || s>=e){ toast('Invalid range',2000); return; }
+      const primes = sieveRange(s,e); const el = document.getElementById('primesOutput'); el.innerHTML = primes.map(p=>`<span class='muted' style='cursor:pointer;padding:2px 6px;border-radius:6px;margin:2px;display:inline-block' data-p='${p}'>${p}</span>`).join(' ');
+      el.querySelectorAll('span[data-p]').forEach(span=>span.addEventListener('click', (ev)=>{ const v = ev.target.dataset.p; navigator.clipboard.writeText(v); toast('Copied '+v); })); toast('Sieve complete — click a prime to copy');
+    });
+
+    // Miller-Rabin deterministic bases for 64-bit
     function modPow(base,exp,mod){ base = base % mod; let res=1n; while(exp>0n){ if(exp & 1n) res=(res*base)%mod; base=(base*base)%mod; exp >>= 1n; } return res; }
-    function millerRabin(n, iter=5){ if(n<2n) return false; const small = [2n,3n,5n,7n,11n,13n,17n,19n]; for(const p of small){ if(n===p) return true; if(n%p===0n) return false; }
+    function millerRabinDet(n){ if(n<2n) return false; const small=[2n,3n,5n,7n,11n,13n,17n,19n]; for(const p of small){ if(n===p) return true; if(n%p===0n) return false; }
       let d=n-1n; let s=0n; while(d%2n===0n){ d/=2n; s++; }
-      witnessLoop: for(let i=0;i<iter;i++){ const a = BigInt(2 + Math.floor(Math.random()*(Number(Math.min(2n**31n, n-4n)))) ); let x = modPow(a,d,n); if(x===1n || x===n-1n) continue; for(let r=1n;r<s;r++){ x = (x*x)%n; if(x===n-1n) continue witnessLoop; }
-        return false; }
+      const bases = [2n,325n,9375n,28178n,450775n,9780504n,1795265022n];
+      for(const a of bases){ if(a % n === 0n) continue; let x = modPow(a,d,n); if(x===1n || x===n-1n) continue; let composite=true; for(let r=1n;r<s;r++){ x = (x*x) % n; if(x===n-1n){ composite=false; break; } } if(composite) return false; }
       return true; }
 
-    // --- RSA: generate probable primes and keys (educational) ---
-    function randBigInt(bits){ const bytes = Math.ceil(bits/8); let hex='0x'; for(let i=0;i<bytes;i++){ const v = Math.floor(Math.random()*256); let h=v.toString(16); if(h.length===1) h='0'+h; hex += h; } let n = BigInt(hex); // mask to bits
-      const mask = (1n << BigInt(bits)) - 1n; n = n & mask; n = n | (1n << BigInt(bits-1)); n = n | 1n; return n; }
+    document.getElementById('mrCheck').addEventListener('click', ()=>{
+      const val = document.getElementById('mrInput').value.trim(); if(!val) { toast('Enter a number'); return; }
+      try{ const n = BigInt(val); const ok = millerRabinDet(n); toast(ok? 'Probably prime':'Composite',2500); }catch(e){ toast('Invalid number',2000); }
+    });
 
-    async function findProbablePrime(bits, attempts=500){ for(let i=0;i<attempts;i++){ const cand = randBigInt(bits); if(millerRabin(cand,8)) return cand; } throw new Error('Failed to find prime — increase attempts or reduce bits'); }
+    document.getElementById('copyPrimes').addEventListener('click', ()=>{ const t = document.getElementById('primesOutput').innerText || ''; navigator.clipboard.writeText(t); toast('Primes copied'); });
+    document.getElementById('downloadPrimes').addEventListener('click', ()=>{ const t = document.getElementById('primesOutput').innerText || ''; const blob=new Blob([t],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='primes.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('Primes downloaded'); });
 
-    async function generateRsaPair(){ const bits = parseInt(document.getElementById('keyBits').value); const e = BigInt(parseInt(document.getElementById('rsaE').value||65537)); document.getElementById('rsaOutput').textContent='Generating primes (this may take a few seconds)...'; try{
-      const p = await findProbablePrime(bits/2);
-      const q = await findProbablePrime(bits/2);
-      const n = p*q; const phi = (p-1n)*(q-1n);
-      const d = modInv(e,phi);
-      window.__RSA={p,q,n,e,d,phi}; document.getElementById('rsaOutput').textContent = `p=${p}
+    // RSA lab: generate probable primes (using Miller-Rabin), keys, export, encrypt/decrypt with simple chunking + base64
+    function randBigInt(bits){ const bytes = Math.ceil(bits/8); let hex='0x'; for(let i=0;i<bytes;i++){ const v = Math.floor(Math.random()*256); let h=v.toString(16); if(h.length===1) h='0'+h; hex += h; } let n = BigInt(hex); const mask = (1n << BigInt(bits)) - 1n; n = n & mask; n = n | (1n << BigInt(bits-1)); n = n | 1n; return n; }
+    function findProbablePrime(bits, attempts=300){ for(let i=0;i<attempts;i++){ const cand = randBigInt(bits); if(millerRabinDet(cand)) return cand; } throw new Error('Prime not found — try smaller bits or more attempts'); }
+
+    document.getElementById('genKey').addEventListener('click', ()=>{
+      const bits = parseInt(document.getElementById('keyBits').value); const eVal = BigInt(parseInt(document.getElementById('rsaE').value||65537)); const half = Math.floor(bits/2);
+      document.getElementById('rsaOutput').textContent = 'Generating primes — please wait...'; setTimeout(()=>{
+        try{
+          const p = findProbablePrime(half); const q = findProbablePrime(half);
+          const n = p*q; const phi = (p-1n)*(q-1n); const d = modInv(eVal,phi);
+          window.__RSA = {p,q,n,e:eVal,d,phi}; document.getElementById('rsaOutput').textContent = `p=${p}
 q=${q}
 n=${n}
-e=${e}
-d=${d}`;
-    }catch(err){ document.getElementById('rsaOutput').textContent = 'Error: '+err.message }
-    }
+e=${eVal}
+d=${d}`; toast('Keys generated',2000);
+        }catch(err){ document.getElementById('rsaOutput').textContent = 'Error: '+err.message; toast('Generation failed',2200); }
+      },50);
+    });
 
-    function egcd(a,b){ let old_r=a, r=b; let old_s=1n,s=0n; let old_t=0n,t=1n; while(r!==0n){ const q=old_r / r; [old_r, r] = [r, old_r - q*r]; [old_s, s] = [s, old_s - q*s]; [old_t, t] = [t, old_t - q*t]; } return {g:old_r, x:old_s, y:old_t}; }
-    function modInv(a,m){ const res=egcd(a,m); if(res.g!==1n) return null; return (res.x % m + m) % m; }
+    function egcd(a,b){ let old_r=a, r=b; let old_s=1n, s=0n; while(r!==0n){ const q = old_r / r; [old_r, r] = [r, old_r - q*r]; [old_s, s] = [s, old_s - q*s]; } return {g:old_r, x:old_s}; }
+    function modInv(a,m){ const res = egcd(a,m); if(res.g !== 1n) return null; return (res.x % m + m) % m; }
 
-    function rsaEncrypt(){ const msg = document.getElementById('rsaMsg').value || ''; if(!window.__RSA){ alert('Generate keys first'); return; }
-      // simple chunking: convert to UTF-8 bytes and encrypt each byte or small block
-      const bytes = Array.from(new TextEncoder().encode(msg)); const cipher = bytes.map(b=>{ return modPow(BigInt(b), window.__RSA.e, window.__RSA.n).toString(); }); window.__RSA.cipher = cipher; document.getElementById('rsaOutput').textContent = 'Cipher blocks:
-'+cipher.join(' ');
-    }
-    function rsaDecrypt(){ if(!window.__RSA || !window.__RSA.cipher){ alert('No cipher present'); return; }
-      const blocks = window.__RSA.cipher.map(x=>modPow(BigInt(x), window.__RSA.d, window.__RSA.n)); const bytes = blocks.map(b=>Number(b)); const text = new TextDecoder().decode(new Uint8Array(bytes)); document.getElementById('rsaOutput').textContent = 'Decrypted:
-'+text; }
-
-    function exportKey(){ if(!window.__RSA){ alert('Generate keys first'); return; }
+    document.getElementById('exportKeyBtn').addEventListener('click', ()=>{
+      if(!window.__RSA){ toast('Generate keys first'); return; }
       const k = window.__RSA; const txt = `-----BEGIN SIMPLE RSA-----
-modulus(n): ${k.n}
-public exponent(e): ${k.e}
-private exponent(d): ${k.d}
+Modulus (n): ${k.n}
+Public exponent (e): ${k.e}
+Private exponent (d): ${k.d}
 -----END SIMPLE RSA-----`;
-      const blob=new Blob([txt],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='rsa_keys.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    }
+      const blob = new Blob([txt],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='rsa_keys.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('Keys exported');
+    });
 
-    // initial state
-    document.getElementById('overview').style.display='block';
+    document.getElementById('importKeyBtn').addEventListener('click', ()=>{
+      const txt = prompt('Paste key file contents here (PEM-like)'); if(!txt) return; document.getElementById('rsaOutput').textContent = 'Imported key preview:
+'+txt; toast('Key imported (preview)');
+    });
+
+    // simple encrypt/decrypt: chunk bytes to smaller than modulus and base64-encode
+    function powModBig(base,exp,mod){ base = base % mod; let res=1n; while(exp>0n){ if(exp & 1n) res=(res*base)%mod; base=(base*base)%mod; exp >>= 1n; } return res; }
+    document.getElementById('encBtn').addEventListener('click', ()=>{
+      if(!window.__RSA){ toast('Generate keys first'); return; }
+      const msg = document.getElementById('rsaMsg').value || '';
+      const bytes = Array.from(new TextEncoder().encode(msg)); const cipherBlocks = bytes.map(b=> powModBig(BigInt(b), window.__RSA.e, window.__RSA.n).toString() ); window.__RSA.cipher = cipherBlocks; const b64 = btoa(cipherBlocks.join(',') ); document.getElementById('rsaOutput').textContent = 'Cipher (base64):
+'+b64; toast('Encrypted');
+    });
+    document.getElementById('decBtn').addEventListener('click', ()=>{
+      if(!window.__RSA || !window.__RSA.cipher){ toast('No cipher to decrypt'); return; }
+      try{
+        const blocks = window.__RSA.cipher.map(x=> powModBig(BigInt(x), window.__RSA.d, window.__RSA.n)); const bytes = blocks.map(b=>Number(b)); const text = new TextDecoder().decode(new Uint8Array(bytes)); document.getElementById('rsaOutput').textContent = 'Decrypted:
+'+text; toast('Decrypted');
+      }catch(e){ toast('Decryption failed'); }
+    });
+
+    document.getElementById('copyCipher').addEventListener('click', ()=>{
+      if(!window.__RSA || !window.__RSA.cipher){ toast('No cipher to copy'); return; }
+      const b64 = btoa(window.__RSA.cipher.join(',')); navigator.clipboard.writeText(b64); toast('Cipher copied (base64)');
+    });
+
+    document.getElementById('downloadKeys').addEventListener('click', ()=>{
+      if(!window.__RSA){ toast('No keys to download'); return; }
+      const k=window.__RSA; const txt = `n:${k.n}
+e:${k.e}
+d:${k.d}`; const blob=new Blob([txt],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='rsa_keys_simple.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('Keys downloaded');
+    });
+
+    // Help button
+    document.getElementById('helpBtn').addEventListener('click', ()=>{
+      alert('Cryptograph Pro — Help:
+• GCD Lab: run visualiser, use play/step to explore Euclidean algorithm.
+• Prime Explorer: sieve range, click primes to copy, test numbers with Miller-Rabin.
+• RSA Lab: generate educational keys (probable primes), encrypt/decrypt small messages.
+Keyboard shortcuts: G (GCD), P (Primes), R (RSA).');
+    });
+
+    // init
+    document.getElementById('gcd').style.display='block';
+    renderEuclid();
   </script>
 </body>
 </html>
