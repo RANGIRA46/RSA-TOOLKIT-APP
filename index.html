@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cryptograph — Interactive App</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#06b6d4;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,system-ui,Arial}
+    body{margin:0;background:linear-gradient(180deg,#071025 0%,#071827 60%);color:#e6eef6}
+    header{display:flex;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    header h1{font-size:18px;margin:0}
+    .container{max-width:1100px;margin:20px auto;padding:18px}
+    nav{display:flex;gap:8px;flex-wrap:wrap}
+    button.tab{background:var(--glass);border:1px solid rgba(255,255,255,0.02);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+    button.tab.active{background:linear-gradient(90deg, rgba(6,182,212,0.12), rgba(59,130,246,0.06));color:#dff8ff;border:1px solid rgba(6,182,212,0.18)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;margin-top:16px;border:1px solid rgba(255,255,255,0.03)}
+    .row{display:flex;gap:12px;align-items:flex-start}
+    .col{flex:1}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text],input[type=number],textarea,select{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .btn{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:#042027;cursor:pointer}
+    pre{background:rgba(0,0,0,0.25);padding:12px;border-radius:8px;white-space:pre-wrap}
+    .muted{color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr} .row{flex-direction:column}}
+    footer{margin-top:20px;color:var(--muted);font-size:13px}
+    .info{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));padding:12px;border-radius:8px;border:1px dashed rgba(255,255,255,0.02)}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#06b6d4,#2563eb)"></div>
+    <div style="flex:1">
+      <h1>Cryptograph — Interactive App</h1>
+      <div class="muted">Implements all tasks from the cryptograph (GCD variants, RSA helpers, prime lists, explanations).</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="btn" id="downloadBtn" onclick="downloadApp()" style="padding:6px 10px;background:#ffffff;color:#042027;border-radius:8px">Download</button>
+      <button class="btn" onclick="document.location.reload()" style="padding:6px 10px;">Reset</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav id="tabs">
+      <button class="tab active" data-tab="gcd">GCD (methods)</button>
+      <button class="tab" data-tab="gcd3">GCD (3 numbers)</button>
+      <button class="tab" data-tab="primes">Primes 2000–2300</button>
+      <button class="tab" data-tab="rsa">RSA Toolkit</button>
+      <button class="tab" data-tab="helpers">Helpers & Info</button>
+    </nav>
+
+    <div id="gcd" class="card tabpanel">
+      <h2>GCD between two numbers — multiple methods</h2>
+      <div class="grid">
+        <div>
+          <label>First number</label>
+          <input type="number" id="a1" value="36">
+        </div>
+        <div>
+          <label>Second number</label>
+          <input type="number" id="b1" value="48">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="computeAllGcds()">Compute all GCD steps</button>
+        <button class="btn" onclick="clearGcdOutput()">Clear</button>
+      </div>
+      <div style="margin-top:12px">
+        <pre id="gcdOutput">Press "Compute all GCD steps" to see the results and step-by-step outputs for tasks 1–4 (divisors, Euclid steps, factorization, repeated gcd reductions).</pre>
+        <div style="margin-top:8px"><button class="btn" onclick="copyText('gcdOutput')">Copy output</button></div>
+      </div>
+    </div>
+
+    <div id="gcd3" class="card tabpanel" style="display:none">
+      <h2>GCD of three numbers</h2>
+      <div class="grid">
+        <div><label>Number 1</label><input type="number" id="n1" value="36"></div>
+        <div><label>Number 2</label><input type="number" id="n2" value="48"></div>
+        <div style="grid-column:1/3;margin-top:6px"><label>Number 3</label><input type="number" id="n3" value="60"></div>
+      </div>
+      <div class="actions"><button class="btn" onclick="computeGcd3()">Compute GCD(3)</button></div>
+      <div style="margin-top:12px"><pre id="gcd3Output"></pre>
+      <div style="margin-top:8px"><button class="btn" onclick="copyText('gcd3Output')">Copy output</button></div></div>
+    </div>
+
+    <div id="primes" class="card tabpanel" style="display:none">
+      <h2>All primes between 2000 and 2300</h2>
+      <div class="actions"><button class="btn" onclick="listPrimesRange()">Show primes 2000–2300</button></div>
+      <div style="margin-top:12px"><pre id="primesOutput"></pre>
+      <div style="margin-top:8px"><button class="btn" onclick="copyText('primesOutput')">Copy output</button></div></div>
+    </div>
+
+    <div id="rsa" class="card tabpanel" style="display:none">
+      <h2>RSA Toolkit — educational</h2>
+      <div class="muted">Use small primes for demonstration only. For real security, use well-tested crypto libraries.</div>
+
+      <div class="row" style="margin-top:12px">
+        <div class="col">
+          <label>Prime p (integer)</label>
+          <input type="text" id="p" placeholder="e.g. 61" value="61">
+        </div>
+        <div class="col">
+          <label>Prime q (integer)</label>
+          <input type="text" id="q" placeholder="e.g. 53" value="53">
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <label>Public exponent e (integer)</label>
+          <input type="text" id="e" value="17">
+        </div>
+        <div class="col">
+          <label>Message (text)</label>
+          <input type="text" id="message" value="HELLO">
+        </div>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" onclick="rsaGenerateAndShow()">Generate keys & show</button>
+        <button class="btn" onclick="rsaEncryptMessage()">Encrypt message</button>
+        <button class="btn" onclick="rsaDecryptMessage()">Decrypt message (use generated d)</button>
+        <button class="btn" onclick="checkPublicKey()">Check public key validity</button>
+      </div>
+      <div style="margin-top:12px"><pre id="rsaOutput"></pre>
+      <div style="margin-top:8px"><button class="btn" onclick="copyText('rsaOutput')">Copy output</button></div></div>
+
+    </div>
+
+    <div id="helpers" class="card tabpanel" style="display:none">
+      <h2>Helpers, explanations & theory</h2>
+      <div class="info">
+        <h3>Digital Signature (short description)</h3>
+        <p>A digital signature is a cryptographic value that proves the origin and integrity of digital data. Typically, a signer hashes the message then encrypts the hash with their private key. The recipient uses the signer's public key to decrypt the signature and compares the recovered hash with a fresh hash of the message.</p>
+        <h3>Vulnerability of passwords using MD5 (short)</h3>
+        <p>MD5 is a broken cryptographic hash: it is fast, subject to collisions, and unsuitable for password storage. Plain MD5 hashed passwords are vulnerable to precomputed rainbow table attacks and brute force. Use slow, salted algorithms like bcrypt, Argon2, or PBKDF2 for password hashing.</p>
+        <p class="muted">(These are concise notes requested by the assignment — full essays can be added.)</p>
+      </div>
+    </div>
+
+    <footer>
+      <div class="muted">Built from your uploaded cryptograph. Interactive educational demo only.</div>
+    </footer>
+  </div>
+
+  <script>
+    // --- Tab UI ---
+    document.querySelectorAll('button.tab').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('button.tab').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tabpanel').forEach(p=>p.style.display='none');
+        document.getElementById(btn.dataset.tab).style.display='block';
+      })
+    })
+
+    // --- Utility functions ---
+    function toBI(n){ try { return BigInt(n); } catch(e){ return BigInt(parseInt(n)); } }
+
+    // Euclidean GCD with steps
+    function gcdEuclid(a,b){
+      a = Math.abs(parseInt(a)); b = Math.abs(parseInt(b));
+      const steps=[];
+      while(b!==0){
+        const q = Math.floor(a/b);
+        const r = a - q*b;
+        steps.push(`${a} = ${b} * ${q} + ${r}`);
+        a = b; b = r;
+      }
+      return {g:a,steps};
+    }
+
+    function divisors(n){n = Math.abs(parseInt(n)); const res=[]; for(let i=1;i<=n;i++){ if(n%i===0) res.push(i); } return res }
+    function gcdByDivisors(a,b){ const da=divisors(a), db=divisors(b); const inter=da.filter(x=>db.includes(x)); return {da,db,inter,g:Math.max(...inter)} }
+
+    // prime factorization (naive) returning object {p:exp}
+    function primeFactors(n){ n = Math.abs(parseInt(n)); let num=n; const out={}; for(let p=2;p*p<=num;p++){ while(num%p===0){ out[p]=(out[p]||0)+1; num/=p; } } if(num>1) out[num]=(out[num]||0)+1; return out }
+    function gcdFromFactors(a,b){ const fa=primeFactors(a), fb=primeFactors(b); const common={}; for(const p in fa){ if(fb[p]) common[p]=Math.min(fa[p],fb[p]); }
+      let g=1; for(const p in common) g *= Math.pow(parseInt(p), common[p]); return {fa,fb,common,g}; }
+
+    // Task 1-4 aggregator
+    function computeAllGcds(){
+      const a = parseInt(document.getElementById('a1').value||0);
+      const b = parseInt(document.getElementById('b1').value||0);
+      const out=[];
+      out.push(`Enter two number: ${a}    ${b}`);
+
+      // Task 1 simple Euclid steps print sequence GCD(a,b) -> GCD(a,...) as in assignment
+      const e = gcdEuclid(a,b);
+      out.push('\n-- Task 1: Euclidean reduction steps --');
+      out.push(e.steps.join('\n'));
+      out.push(`Hence GCD(${a},${b})=${e.g}`);
+
+      // Task2 divisors method
+      out.push('\n-- Task 2: Divisors intersection --');
+      const dd = gcdByDivisors(a,b);
+      out.push(`Div ${a}={${dd.da.join(',')}}`);
+      out.push(`Div ${b}={${dd.db.join(',')}}`);
+      out.push(`Div ${a} \u2229 Div ${b}={${dd.inter.join(',')}}`);
+      out.push(`Max(Div${a} \u2229 Div ${b})=${dd.g}`);
+      out.push(`Hence GCD(${a},${b})=${dd.g}`);
+
+      // Task3 factorization notation with powers
+      out.push('\n-- Task 3: Prime power/ factorization presentation --');
+      const pfA = primeFactors(a), pfB = primeFactors(b);
+      function pfStr(obj){ return Object.entries(obj).map(([p,e])=>`${p}^${e}`).join(' * ') || '1' }
+      out.push(`${a}=${pfStr(pfA)}`);
+      out.push(`${b}=${pfStr(pfB)}`);
+      const gf = gcdFromFactors(a,b);
+      out.push(`GCD(${a},${b})=${pfStr(gf.common)}=${gf.g}`);
+      out.push(`Hence GCD(${a},${b})=${gf.g}`);
+
+      // Task4 show Euclid long division (already done) - show final steps last two
+      out.push('\n-- Task 4: Euclidean algorithm long division (last steps shown) --');
+      const lastSteps = e.steps.slice(-3); if(lastSteps.length) out.push(lastSteps.join('\n'));
+      out.push(`Hence GCD(${a},${b})=${e.g}`);
+
+      document.getElementById('gcdOutput').textContent = out.join('\n');
+    }
+    function clearGcdOutput(){ document.getElementById('gcdOutput').textContent=''; }
+
+    // GCD of three numbers
+    function gcd(a,b){ a=Math.abs(parseInt(a)); b=Math.abs(parseInt(b)); while(b!==0){ const r=a%b; a=b; b=r } return a }
+    function computeGcd3(){ const x=document.getElementById('n1').value, y=document.getElementById('n2').value, z=document.getElementById('n3').value; const g1=gcd(x,y); const g=gcd(g1,z); document.getElementById('gcd3Output').textContent = `GCD(${x},${y}) = ${g1}\nGCD(${g1},${z}) = ${g}\nHence GCD(${x},${y},${z}) = ${g}` }
+
+    // primes 2000-2300
+    function isPrimeSimple(n){ if(n<2) return false; if(n%2===0) return n===2; for(let i=3;i*i<=n;i+=2) if(n%i===0) return false; return true }
+    function listPrimesRange(){ const res=[]; for(let i=2000;i<=2300;i++) if(isPrimeSimple(i)) res.push(i); document.getElementById('primesOutput').textContent = res.join(', '); }
+
+    // --- RSA utilities using BigInt ---
+    function egcd(a,b){ a=toBI(a); b=toBI(b); if(b===0n) return {g:a,x:1n,y:0n}; let x0=1n,y0=0n,x1=0n,y1=1n; while(b!==0n){ const q=a/b; const r=a - q*b; const x2 = x0 - q*x1; const y2 = y0 - q*y1; a=b; b=r; x0=x1; x1=x2; y0=y1; y1=y2; } return {g:a,x:x0,y:y0}; }
+    function modInverse(e,phi){ e=toBI(e); phi=toBI(phi); const res=egcd(e,phi); if(res.g !== 1n) return null; const inv = (res.x % phi + phi) % phi; return inv; }
+    function powmod(base,exp,mod){ base = toBI(base)%toBI(mod); let e=toBI(exp); let result=1n; while(e>0n){ if(e%2n===1n) result=(result*base)%toBI(mod); base=(base*base)%toBI(mod); e=e/2n; } return result; }
+
+    function rsaGenerateAndShow(){ const p = BigInt(document.getElementById('p').value||0); const q = BigInt(document.getElementById('q').value||0); const eVal = BigInt(document.getElementById('e').value||0);
+      if(p<=1n || q<=1n){ document.getElementById('rsaOutput').textContent='p and q should be primes > 1'; return; }
+      const n = p*q; const phi = (p-1n)*(q-1n); const d = modInverse(eVal,phi);
+      let out = [];
+      out.push(`p = ${p}, q = ${q}`);
+      out.push(`n = p * q = ${n}`);
+      out.push(`phi(n) = (p-1)*(q-1) = ${phi}`);
+      out.push(`public key (e,n) = (${eVal}, ${n})`);
+      if(d===null) out.push('private exponent d does not exist (e not coprime with phi)'); else out.push(`private key d = ${d}`);
+      // store generated keys in window for other operations
+      window.__rsa = {p,q,n,phi,e:eVal,d}; document.getElementById('rsaOutput').textContent = out.join('\n'); }
+
+    function checkPublicKey(){ const eVal = BigInt(document.getElementById('e').value||0); const p = BigInt(document.getElementById('p').value||0); const q = BigInt(document.getElementById('q').value||0); if(!p||!q){ document.getElementById('rsaOutput').textContent='Set p and q first'; return; } const phi=(p-1n)*(q-1n); const g = egcd(eVal,phi).g; const ok = g===1n; document.getElementById('rsaOutput').textContent = `gcd(e, phi(n)) = ${g}\nPublic key is ${ok? 'valid (e coprime to phi)':'INVALID (choose e coprime to phi)'} ` }
+
+    function textToNumberBlocks(text){ // simple encoder: convert char codes joined with separator
+      const codes = [];
+      for(let i=0;i<text.length;i++) codes.push(text.charCodeAt(i));
+      return codes; // we'll encrypt each code as small block
+    }
+    function numberBlocksToText(arr){ return arr.map(n=>String.fromCharCode(Number(n))).join('') }
+
+    function rsaEncryptMessage(){ if(!window.__rsa || !window.__rsa.e){ document.getElementById('rsaOutput').textContent='Generate keys first.'; return; }
+      const msg = document.getElementById('message').value||''; const blocks = textToNumberBlocks(msg);
+      const cipher = blocks.map(b => powmod(BigInt(b), window.__rsa.e, window.__rsa.n).toString());
+      window.__rsa.cipher = cipher; document.getElementById('rsaOutput').textContent = `Cipher blocks:\n${cipher.join(' ')}\n(Use decrypt to recover, decryption shown as numbers then text)`; }
+
+    function rsaDecryptMessage(){ if(!window.__rsa || !window.__rsa.d){ document.getElementById('rsaOutput').textContent='Generate keys (with d) first.'; return; }
+      const cipher = window.__rsa.cipher; if(!cipher){ document.getElementById('rsaOutput').textContent='No cipher present — encrypt first.'; return; }
+      const decrypted = cipher.map(c => powmod(toBI(c), window.__rsa.d, window.__rsa.n));
+      const text = numberBlocksToText(decrypted);
+      document.getElementById('rsaOutput').textContent = `Decrypted numeric blocks:\n${decrypted.join(' ')}\n\nRecovered text:\n${text}`; }
+
+    // initial default rendering
+    document.getElementById('gcdOutput').textContent = 'Press "Compute all GCD steps" to see the results and step-by-step outputs for tasks 1–4 (divisors, Euclid steps, factorization, repeated gcd reductions).';
+
+  
+    // Additional UI helpers
+    function copyText(id){
+      const el = document.getElementById(id);
+      if(!el) return alert('Output not found');
+      const text = el.textContent || el.innerText || '';
+      navigator.clipboard.writeText(text).then(()=>{
+        const orig = el.style.boxShadow;
+        el.style.boxShadow = '0 0 0 3px rgba(6,182,212,0.12)';
+        setTimeout(()=> el.style.boxShadow = orig, 550);
+      }).catch(()=> alert('Copy failed — your browser may block clipboard access'));
+    }
+
+    function downloadApp(){
+      try{
+        const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([html], {type: 'text/html'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'cryptograph_app.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      }catch(e){ alert('Download failed: '+e.message) }
+    }
+  </script>
+</body>
+</html>
